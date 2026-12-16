@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickup & Carry – a Minecraft mod by yosemc</title>
+<meta name="description" content="Pickup & Carry lets you pick up, carry and move chests, animals and other objects around the Minecraft world.">
+<meta property="og:title" content="Pickup & Carry – Minecraft mod">
+<meta property="og:description" content="Pick things up, carry them wherever you want, and experience Minecraft in a whole new way.">
+<meta property="og:image" content="assets/cover.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { pixel: ['"Pixelify Sans"', 'monospace'], body: ['Nunito', 'system-ui', 'sans-serif'] },
+    colors: { plum: '#2B1F2E', rose: '#FF8DB8', bubble: '#F55C9B', sky: '#6BBCF2', skysoft: '#DDF0FD', grass: '#7DC24B', chest: '#E9A83A', petal: '#FFE6F0' }
+  } }
+}
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: Nunito, system-ui, sans-serif; color: #2B1F2E; background: #DDF0FD; }
+  /* Sticker outline: white edge + dark edge, like the cover art lettering */
+  .sticker { border: 4px solid #2B1F2E; box-shadow: 0 0 0 4px #fff, 6px 10px 0 4px #2B1F2E; }
+  .sticker-sm { border: 3px solid #2B1F2E; box-shadow: 0 0 0 3px #fff, 4px 6px 0 3px #2B1F2E; }
+  .title-outline { -webkit-text-stroke: 0; text-shadow:
+    3px 0 0 #2B1F2E, -3px 0 0 #2B1F2E, 0 3px 0 #2B1F2E, 0 -3px 0 #2B1F2E,
+    3px 3px 0 #2B1F2E, -3px -3px 0 #2B1F2E, 3px -3px 0 #2B1F2E, -3px 3px 0 #2B1F2E,
+    0 7px 0 #2B1F2E; }
+  .btn { transition: transform .12s ease, box-shadow .12s ease; }
+  .btn:hover { transform: translate(-2px,-2px); }
+  .btn:active { transform: translate(3px,4px); box-shadow: 0 0 0 3px #fff, 1px 2px 0 3px #2B1F2E; }
+  .grass-edge { background:
+    linear-gradient(#7DC24B 0 14px, #6AAE3B 14px 18px, #8A5A3B 18px 100%); }
+  .blocks { background-image:
+    linear-gradient(45deg, rgba(255,255,255,.35) 25%, transparent 25% 75%, rgba(255,255,255,.35) 75%),
+    linear-gradient(45deg, rgba(255,255,255,.35) 25%, transparent 25% 75%, rgba(255,255,255,.35) 75%);
+    background-size: 48px 48px; background-position: 0 0, 24px 24px; }
+  :focus-visible { outline: 4px solid #F55C9B; outline-offset: 3px; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+  .bob { animation: bob 3.2s ease-in-out infinite; }
+  details summary { list-style: none; cursor: pointer; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] .plus { transform: rotate(45deg); }
+  .plus { transition: transform .2s ease; }
+  @media (prefers-reduced-motion: reduce) { .bob { animation: none; } html { scroll-behavior: auto; } .btn, .plus { transition: none; } }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- NAV -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b-4 border-plum">
+  <nav class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="#top" class="font-pixel text-2xl font-bold flex items-center gap-2">
+      <span class="inline-block w-7 h-7 bg-chest border-[3px] border-plum"></span>
+      Pickup <span class="text-bubble">&amp;</span> Carry
+    </a>
+    <div class="hidden md:flex items-center gap-7 font-extrabold">
+      <a class="hover:text-bubble" href="#features">Features</a>
+      <a class="hover:text-bubble" href="#carry">What you can carry</a>
+      <a class="hover:text-bubble" href="#how">How it works</a>
+      <a class="hover:text-bubble" href="#faq">FAQ</a>
+    </div>
+    <a href="downloads/pickupandcarry-fabric-2.6.3.jar" download class="btn sticker-sm bg-bubble text-white font-pixel font-bold text-lg px-4 py-1.5 rounded-md">Download</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="relative overflow-hidden bg-gradient-to-b from-sky to-skysoft">
+  <div class="absolute inset-0 blocks opacity-60 pointer-events-none"></div>
+  <div class="relative max-w-6xl mx-auto px-5 pt-14 pb-24 grid lg:grid-cols-2 gap-14 items-center">
+    <div>
+      <p class="inline-block bg-white sticker-sm rounded-md px-3 py-1 font-extrabold mb-7">A Minecraft mod by yosemc</p>
+      <h1 class="font-pixel font-bold text-white leading-[0.95] text-6xl sm:text-7xl xl:text-8xl title-outline">
+        Pickup <span class="block text-rose">&amp; Carry</span>
+      </h1>
+      <p class="mt-9 text-xl font-bold max-w-lg text-plum">
+        Pick up chests, animals and other objects, carry them wherever you want, and set them down somewhere new.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-5">
+        <a href="downloads/pickupandcarry-fabric-2.6.3.jar" download class="btn sticker bg-bubble text-white font-pixel font-bold text-2xl px-7 py-3 rounded-lg inline-flex items-center gap-3">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
+          Download .jar
+        </a>
+        <a href="#features" class="btn sticker bg-white font-pixel font-bold text-2xl px-7 py-3 rounded-lg">See features</a>
+      </div>
+      <p class="mt-8 font-bold text-plum/80">Have fun, pick up, and carry!</p>
+    </div>
+
+    <div class="relative">
+      <div class="sticker rounded-2xl overflow-hidden bg-white rotate-1">
+        <img src="assets/cover.png" alt="Two Minecraft characters carrying a golden chest and a pink pig in a cherry blossom meadow" class="w-full h-auto block" width="1254" height="1254">
+      </div>
+    </div>
+  </div>
+  <div class="absolute bottom-0 inset-x-0 h-6 grass-edge border-t-4 border-plum"></div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="max-w-6xl mx-auto px-5 py-24">
+  <h2 class="font-pixel font-bold text-4xl sm:text-5xl max-w-2xl">More freedom in every corner of your world</h2>
+  <p class="mt-5 text-lg font-semibold max-w-2xl">Pickup &amp; Carry adds new ways to interact with what's around you, so moving things stops being a chore and starts being part of the fun.</p>
+
+  <div class="mt-14 grid md:grid-cols-3 gap-9">
+    <article class="sticker bg-white rounded-xl p-7">
+      <div class="w-16 h-16 bg-chest border-4 border-plum rounded-md flex items-center justify-center mb-5">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2B1F2E" stroke-width="2.6"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5M10 14h4"/></svg>
+      </div>
+      <h3 class="font-pixel font-bold text-2xl">Move chests</h3>
+      <p class="mt-3 font-semibold">Relocate storage without breaking it down and starting over. Grab it, carry it, put it where it belongs.</p>
+    </article>
+    <article class="sticker bg-petal rounded-xl p-7 md:translate-y-6">
+      <div class="w-16 h-16 bg-rose border-4 border-plum rounded-md flex items-center justify-center mb-5">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2B1F2E" stroke-width="2.6"><rect x="4" y="7" width="16" height="12"/><path d="M8 12h.01M16 12h.01M9 16h6M4 7l2-3M20 7l-2-3"/></svg>
+      </div>
+      <h3 class="font-pixel font-bold text-2xl">Carry animals</h3>
+      <p class="mt-3 font-semibold">Bring your pigs and other animals along. No more leads, boats or long walks across the map.</p>
+    </article>
+    <article class="sticker bg-white rounded-xl p-7">
+      <div class="w-16 h-16 bg-grass border-4 border-plum rounded-md flex items-center justify-center mb-5">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2B1F2E" stroke-width="2.6"><path d="M12 3l9 5-9 5-9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>
+      </div>
+      <h3 class="font-pixel font-bold text-2xl">Pick up objects</h3>
+      <p class="mt-3 font-semibold">Other items in the world can be lifted and moved too, which opens up new builds and new ways to play.</p>
+    </article>
+  </div>
+</section>
+
+<!-- CARRY SHOWCASE -->
+<section id="carry" class="bg-plum text-white py-24 relative">
+  <div class="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-14 items-center">
+    <div class="order-2 lg:order-1 grid grid-cols-2 gap-6">
+      <div class="bg-rose/90 border-4 border-white rounded-xl p-6 text-plum text-center">
+        <div class="bob mx-auto w-24 h-24 bg-chest border-4 border-plum relative">
+          <div class="absolute inset-x-0 top-5 h-3 bg-plum/70"></div>
+          <div class="absolute left-1/2 -translate-x-1/2 top-4 w-4 h-6 bg-white border-2 border-plum"></div>
+        </div>
+        <p class="font-pixel font-bold text-2xl mt-5">Chests</p>
+      </div>
+      <div class="bg-skysoft border-4 border-white rounded-xl p-6 text-plum text-center translate-y-8">
+        <div class="bob mx-auto w-24 h-24 bg-[#F4A0BC] border-4 border-plum relative" style="animation-delay:-1.2s">
+          <div class="absolute left-3 top-6 w-3 h-3 bg-plum"></div>
+          <div class="absolute right-3 top-6 w-3 h-3 bg-plum"></div>
+          <div class="absolute left-1/2 -translate-x-1/2 bottom-3 w-12 h-7 bg-rose border-2 border-plum"></div>
+        </div>
+        <p class="font-pixel font-bold text-2xl mt-5">Animals</p>
+      </div>
+      <div class="bg-white border-4 border-white rounded-xl p-6 text-plum text-center">
+        <div class="bob mx-auto w-24 h-24 grass-edge border-4 border-plum" style="animation-delay:-2s"></div>
+        <p class="font-pixel font-bold text-2xl mt-5">Blocks</p>
+      </div>
+      <div class="bg-chest border-4 border-white rounded-xl p-6 text-plum text-center translate-y-8">
+        <div class="mx-auto w-24 h-24 flex items-center justify-center font-pixel font-bold text-6xl text-white" style="text-shadow:3px 3px 0 #2B1F2E">?</div>
+        <p class="font-pixel font-bold text-2xl mt-5">And more</p>
+      </div>
+    </div>
+    <div class="order-1 lg:order-2">
+      <h2 class="font-pixel font-bold text-4xl sm:text-5xl">Pick things up, carry them wherever you want</h2>
+      <p class="mt-6 text-lg font-semibold text-white/90 max-w-xl">Whether you're moving chests, animals or other items, this mod adds more freedom and possibilities to your gameplay.</p>
+      <p class="mt-4 text-lg font-semibold text-white/90 max-w-xl">Make your adventures more dynamic, interactive and enjoyable, and experience Minecraft in a whole new way.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="max-w-6xl mx-auto px-5 py-24">
+  <h2 class="font-pixel font-bold text-4xl sm:text-5xl">Four steps, no setup headaches</h2>
+  <ol class="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <li class="sticker-sm bg-white rounded-xl p-6">
+      <span class="font-pixel font-bold text-5xl text-bubble">1</span>
+      <h3 class="font-pixel font-bold text-2xl mt-2">Install</h3>
+      <p class="mt-2 font-semibold">Download the .jar and drop it into your <code class="bg-skysoft px-1.5 rounded">mods</code> folder.</p>
+    </li>
+    <li class="sticker-sm bg-white rounded-xl p-6">
+      <span class="font-pixel font-bold text-5xl text-bubble">2</span>
+      <h3 class="font-pixel font-bold text-2xl mt-2">Launch</h3>
+      <p class="mt-2 font-semibold">Start Minecraft with your mod loader and load into a world.</p>
+    </li>
+    <li class="sticker-sm bg-white rounded-xl p-6">
+      <span class="font-pixel font-bold text-5xl text-bubble">3</span>
+      <h3 class="font-pixel font-bold text-2xl mt-2">Pick up</h3>
+      <p class="mt-2 font-semibold">Find a chest, an animal or another object and lift it.</p>
+    </li>
+    <li class="sticker-sm bg-white rounded-xl p-6">
+      <span class="font-pixel font-bold text-5xl text-bubble">4</span>
+      <h3 class="font-pixel font-bold text-2xl mt-2">Carry</h3>
+      <p class="mt-2 font-semibold">Walk it wherever you want and set it down.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="bg-white border-y-4 border-plum py-24">
+  <div class="max-w-3xl mx-auto px-5">
+    <h2 class="font-pixel font-bold text-4xl sm:text-5xl">Questions</h2>
+    <div class="mt-10 space-y-5">
+      <details class="sticker-sm bg-skysoft rounded-lg p-5">
+        <summary class="flex items-center justify-between font-pixel font-bold text-xl">What does Pickup &amp; Carry do?<span class="plus text-3xl text-bubble">+</span></summary>
+        <p class="mt-3 font-semibold">It lets you pick up, carry and move objects around the world, including chests and animals.</p>
+      </details>
+      <details class="sticker-sm bg-skysoft rounded-lg p-5">
+        <summary class="flex items-center justify-between font-pixel font-bold text-xl">How do I install it?<span class="plus text-3xl text-bubble">+</span></summary>
+        <p class="mt-3 font-semibold">Download the .jar file and place it in the <code class="bg-white px-1.5 rounded">mods</code> folder of your Minecraft installation, then launch the game with a compatible mod loader.</p>
+      </details>
+      <details class="sticker-sm bg-skysoft rounded-lg p-5">
+        <summary class="flex items-center justify-between font-pixel font-bold text-xl">Who made it?<span class="plus text-3xl text-bubble">+</span></summary>
+        <p class="mt-3 font-semibold">Pickup &amp; Carry was created by yosemc.</p>
+      </details>
+      <details class="sticker-sm bg-skysoft rounded-lg p-5">
+        <summary class="flex items-center justify-between font-pixel font-bold text-xl">Is it free?<span class="plus text-3xl text-bubble">+</span></summary>
+        <p class="mt-3 font-semibold">Yes. Download it with the button on this page.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="relative bg-gradient-to-b from-rose to-bubble py-24 text-center overflow-hidden">
+  <div class="absolute inset-0 blocks opacity-30 pointer-events-none"></div>
+  <div class="relative max-w-3xl mx-auto px-5">
+    <h2 class="font-pixel font-bold text-5xl sm:text-6xl text-white title-outline">Have fun, pick up, and carry!</h2>
+    <p class="mt-9 text-xl font-bold text-plum">Ready to move things your way?</p>
+    <a href="downloads/pickupandcarry-fabric-2.6.3.jar" download class="btn sticker mt-8 inline-flex items-center gap-3 bg-white font-pixel font-bold text-3xl px-9 py-4 rounded-lg">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
+      Download .jar
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer class="bg-plum text-white/85">
+  <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row gap-3 justify-between font-semibold">
+    <p class="font-pixel font-bold text-xl text-white">Pickup <span class="text-rose">&amp;</span> Carry</p>
+    <p>A Minecraft mod by yosemc. Not affiliated with Mojang or Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>
